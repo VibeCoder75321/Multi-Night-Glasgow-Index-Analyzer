@@ -10,6 +10,7 @@ A comprehensive tool for analyzing multiple nights of ResMed PAP data to calcula
 - **Weighted Averages**: Calculate proper weighted averages when multiple sessions exist per night
 - **Pressure Settings**: Analyze IPAP, EPAP, and pressure support trends alongside Glasgow Index
 - **Trend Visualization**: Interactive charts showing Glasgow Index trends over time
+- **What changed?**: Local, plain-language comparisons of nights or date ranges, including the largest component changes and available pressure-setting differences
 - **Component Analysis**: Detailed breakdown of all 9 Glasgow Index components
 - **Export Capabilities**: Export results to CSV including all pressure and machine data
 - **Two Interface Options**: 
@@ -39,6 +40,9 @@ The tool analyzes 9 key components of flow limitations:
    - `EDFFile.js`
    - `FlowLimits.js`
    - `DateRangeFilter.js`
+   - `WhatChanged.js`
+   - `WhatChangedPanel.js`
+   - `WhatChanged.css`
 
 2. Open `multi_night_analyzer.html` in a modern web browser
 
@@ -118,6 +122,28 @@ Or in OSCAR backup directories:
    - Component analysis charts for detailed breathing pattern analysis
    - Detailed table shows all components, pressure settings, and machine data per night
    - Export to CSV includes all extracted data for spreadsheet analysis
+
+### What changed? (Web Interface)
+
+After analysis, use the **What changed?** panel above the charts:
+
+- Compare the latest night with the previous available night, the last 7 or 30 calendar days with the preceding period, or two custom ranges. For individual nights, set each range's first and last date to the same date.
+- Recent periods end on the **latest analyzed sleep night**, even when you upload older recordings. Gaps are not filled with zero scores. The panel shows the actual included nights and recording hours.
+- **Exclude nights under 4 hours** is enabled by default and applies independently of chart filters. Turn it off to include shorter recordings. Choose a wider range if either period has no eligible nights.
+- The summary reports overall GI and the three largest component changes, including opposing changes when the overall score stays similar. Expand **Show all comparison values and included nights** for all nine components and exact dates.
+- Period means give each eligible night equal weight, matching the existing overall summary. Sessions within a night retain their duration weighting. Invalid or incomplete GI scores are excluded and counted; missing settings are never interpreted as zero.
+- Pressure comparisons use only nights where every session has an exact date match in the STR data. The existing nearby-date/different-year settings fallback can still appear in the detailed results, but is not used as evidence for the narrative. Pressure summaries show the number of nights with usable values in each period and describe recorded settings, not measured pressure throughout the night.
+- Coverage notes identify limited samples, incomplete periods, and missing settings. Differences describe the uploaded recordings; they do not establish statistical significance or the cause of a change.
+
+The text is generated from calculated comparisons using local templates. No language model, API key, or upload of sleep data is required.
+
+### Development checks
+
+Run the date-selection and comparison tests with Node.js 18 or newer:
+
+```bash
+node --test tests/*.test.js
+```
 
 ### Desktop Application Usage
 

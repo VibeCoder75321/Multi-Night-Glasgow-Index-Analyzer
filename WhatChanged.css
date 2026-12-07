@@ -1,0 +1,53 @@
+.change-panel {
+    padding: 22px;
+    margin-bottom: 24px;
+    border: 1px solid #cbdced;
+    border-left: 4px solid #3374b5;
+    border-radius: 8px;
+    background: #f8fbff;
+    color: #25374a;
+    line-height: 1.5;
+}
+.change-panel h3 { margin: 0 0 6px; font-size: 21px; }
+.change-intro { margin: 0 0 18px; }
+.change-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.change-controls > label:first-child { display: grid; gap: 5px; font-weight: 600; }
+.change-panel select, .change-panel input[type="date"] {
+    padding: 9px;
+    min-height: 40px;
+    box-sizing: border-box;
+    border: 1px solid #9eafc1;
+    border-radius: 5px;
+    background: white;
+    color: #25374a;
+    font: inherit;
+}
+.change-panel :focus-visible { outline: 3px solid #3374b5; outline-offset: 3px; }
+.change-short-label { padding-bottom: 9px; }
+.change-ranges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.change-ranges[hidden] { display: none; }
+.change-ranges fieldset { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #cbdced; border-radius: 5px; min-width: 0; }
+.change-ranges legend { font-weight: 600; padding: 0 5px; }
+.change-ranges label { display: grid; gap: 5px; flex: 1; min-width: 145px; font-size: 13px; }
+.change-scope, .change-coverage, .change-method { font-size: 13px; color: #526478; }
+.change-coverage { margin-bottom: 4px; }
+.change-headline { font-size: 20px; font-weight: 600; margin: 12px 0; }
+.change-panel h4 { margin: 18px 0 7px; font-size: 15px; }
+.change-panel ul { padding-left: 22px; margin-top: 6px; }
+.change-panel li { margin-bottom: 5px; }
+.change-evidence { overflow-x: auto; margin-top: 10px; }
+.change-evidence table { width: 100%; border-collapse: collapse; font-size: 13px; background: white; }
+.change-evidence caption { text-align: left; padding-bottom: 6px; font-weight: 600; }
+.change-evidence th, .change-evidence td { padding: 8px 10px; border-bottom: 1px solid #dce5ee; text-align: right; white-space: nowrap; }
+.change-evidence th:first-child, .change-evidence td:first-child { text-align: left; }
+.change-panel summary { cursor: pointer; font-size: 14px; }
+.change-panel details { margin-top: 14px; }
+.change-panel a { color: #175da1; }
+.change-empty { padding: 14px; background: #eef3f8; border-radius: 5px; }
+.change-method { margin-bottom: 0; }
+@media (max-width: 720px) {
+    .change-panel { padding: 16px; }
+    .change-ranges { grid-template-columns: 1fr; }
+    .change-controls > label:first-child { width: 100%; }
+    .change-panel select { width: 100%; min-width: 0; }
+}

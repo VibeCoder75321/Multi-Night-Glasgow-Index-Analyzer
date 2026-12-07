@@ -20,6 +20,9 @@
 <script src="EDFFile.js"></script>
 <script src="FlowLimits.js"></script>
 <script src="DateRangeFilter.js"></script>
+<script src="WhatChanged.js"></script>
+<script src="WhatChangedPanel.js"></script>
+<link rel="stylesheet" href="WhatChanged.css">
 
 <style>
     body {
@@ -372,7 +375,38 @@
                 <div class="value" id="worstNightGI">0.00</div>
             </div>
         </div>
-        <div class="chart-container">
+        <section class="change-panel" aria-labelledby="changeHeading">
+            <h3 id="changeHeading">What changed?</h3>
+            <p class="change-intro">Compare sleep nights and see which Glasgow Index components changed most.</p>
+            <div class="change-controls">
+                <label for="changePreset">Compare
+                    <select id="changePreset">
+                        <option value="latest">Latest night vs previous available night</option>
+                        <option value="7">Last 7 days vs previous 7 days</option>
+                        <option value="30">Last 30 days vs previous 30 days</option>
+                        <option value="custom">Custom nights or date ranges</option>
+                    </select>
+                </label>
+                <label class="change-short-label" for="changeExcludeShort">
+                    <input type="checkbox" id="changeExcludeShort" checked> Exclude nights under 4 hours
+                </label>
+            </div>
+            <div id="changeCustomRanges" class="change-ranges" hidden>
+                <fieldset>
+                    <legend>Reference period</legend>
+                    <label for="changeBaselineStart">First sleep night <input type="date" id="changeBaselineStart"></label>
+                    <label for="changeBaselineEnd">Last sleep night <input type="date" id="changeBaselineEnd"></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Comparison period</legend>
+                    <label for="changeCurrentStart">First sleep night <input type="date" id="changeCurrentStart"></label>
+                    <label for="changeCurrentEnd">Last sleep night <input type="date" id="changeCurrentEnd"></label>
+                </fieldset>
+            </div>
+            <p class="change-scope">Recent periods end on the latest analyzed sleep night. This comparison uses its own dates and short-night filter; chart filters and smoothing do not apply.</p>
+            <div id="changeOutput" aria-live="polite" aria-atomic="true"></div>
+        </section>
+        <div class="chart-container" id="giTrendsSection">
             <h3>Glasgow Index Trends Over Time</h3>
             <div style="margin-bottom: 15px;">
                 <label for="dateRangeSelect">Date Range:</label>
@@ -406,7 +440,7 @@
             </div>
         </div>
         
-        <div class="chart-container">
+        <div class="chart-container" id="giComponentsSection">
             <h3>Component Analysis</h3>
             <div style="margin-bottom: 15px;">
                 <label>
@@ -498,8 +532,16 @@
 <!-- Release Notes (collapsed by default) -->
 <div class="container" style="margin-top: 16px;">
     <details>
-        <summary style="cursor:pointer; font-weight:600;">Release Notes — Updated: <span id="releaseNotesDate">2026-08-12</span></summary>
+        <summary style="cursor:pointer; font-weight:600;">Release Notes — Updated: <span id="releaseNotesDate">2026-12-07</span></summary>
         <div style="margin-top:10px; font-size: 14px; color: #222; line-height: 1.6;">
+            <div style="background:#f8f9fa; border:1px solid #e9ecef; border-radius:8px; padding:12px; margin-bottom:12px;">
+                <div style="font-weight:bold; margin-bottom:6px;">2026-12-07</div>
+                <ul style="margin:0 0 8px 18px;">
+                    <li><strong>What changed?</strong> Plain-language comparisons of individual sleep nights or date ranges, calculated locally in your browser.</li>
+                    <li>See overall GI, the largest component changes, recording coverage, and available pressure-setting differences.</li>
+                    <li>Choose recent periods or custom ranges, with an independent option to exclude nights under 4 hours.</li>
+                </ul>
+            </div>
             <div style="background:#f8f9fa; border:1px solid #e9ecef; border-radius:8px; padding:12px; margin-bottom:12px;">
                 <div style="font-weight:bold; margin-bottom:6px;">2026-08-12</div>
                 <ul style="margin:0 0 8px 18px;">
@@ -1080,6 +1122,9 @@ function analyzeFile(arrayBuffer, fileName, machineInfo = null, pressureSettings
         inspirations: results.inspirations || [],
         sampleCount: (results.inspirations && results.inspirations.length > 0) ? results.inspirations[results.inspirations.length - 1].end : (dataArray ? dataArray.length : 0),
         machineType: machineInfo ? machineInfo.type : 'Unknown',
+        // Narrative comparisons must not treat the parser's nearby-date or
+        // different-year pressure fallback as a confirmed settings observation.
+        settingsReliable: Boolean(pressureSettings?.dailyData?.[date]),
         ipap: sessionPressure ? sessionPressure.ipap : 'N/A',
         epap: sessionPressure ? sessionPressure.epap : 'N/A',
         papMode: sessionPressure ? sessionPressure.mode : 'Unknown',
@@ -1099,6 +1144,7 @@ function displayResults() {
     
     // Update summary cards
     updateSummaryCards(nightlyData);
+    GlasgowWhatChangedPanel.initialize(nightlyData);
     
     // Create charts
     createTrendsChart(nightlyData);
@@ -1265,6 +1311,7 @@ function groupByNight(results) {
                 sessions: sessions.length,
                 weightedGI: weightedGI,
                 machineType: sessions[0].machineType || 'Unknown',
+                settingsReliable: sessions.every(session => session.settingsReliable === true),
                 ipap: weightedIPAP,
                 epap: weightedEPAP,
                 pressureSupport: pressureSupport,
